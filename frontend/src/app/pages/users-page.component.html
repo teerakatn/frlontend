@@ -1,0 +1,190 @@
+<section class="users-page">
+  <header class="users-hero surface-panel">
+    <div class="hero-copy">
+      <p class="eyebrow">People Atlas</p>
+      <h1>Users, departments, and addresses arranged for everyday work.</h1>
+      <p class="section-note">
+        Review records quickly, filter without clutter, and move between detail, edit, and department views with a cleaner operational layout.
+      </p>
+      <div class="hero-actions">
+        <a class="hero-primary" routerLink="/users/new">Create user</a>
+        <a class="hero-secondary" routerLink="/departments">Browse departments</a>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <article>
+        <span class="stat-label">Total records</span>
+        <strong>{{ pagination().totalItems }}</strong>
+        <small>All users returned by the current backend dataset.</small>
+      </article>
+      <article>
+        <span class="stat-label">Departments</span>
+        <strong>{{ departments().length }}</strong>
+        <small>Selectable filters loaded from the departments endpoint.</small>
+      </article>
+      <article>
+        <span class="stat-label">Current page</span>
+        <strong>{{ pagination().currentPage }}/{{ pagination().totalPages }}</strong>
+        <small>Pagination state synced from query params.</small>
+      </article>
+    </div>
+  </header>
+
+  <section class="filters-panel surface-panel">
+    <div class="filters-head">
+      <div>
+        <p class="eyebrow">Filters and sort</p>
+        <h2>Find the right person fast</h2>
+        <p class="section-note">Search is debounced, filters reset pagination, and null values stay readable.</p>
+      </div>
+      <div class="filter-status">
+        <span class="info-pill soft-accent">{{ users().length }} shown</span>
+        <span class="info-pill">Page {{ pagination().currentPage }}</span>
+      </div>
+    </div>
+
+    <form class="filters-grid" [formGroup]="filterForm">
+      <label class="field field-search">
+        <span class="field-label">Search</span>
+        <input class="input-control" type="search" formControlName="search" placeholder="Search by first name, last name, or email" />
+      </label>
+
+      <label class="field">
+        <span class="field-label">Gender</span>
+        <select class="select-control" formControlName="gender">
+          <option value="">All genders</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+          <option value="unspecified">Unspecified</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Department</span>
+        <select class="select-control" formControlName="department_id">
+          <option value="">All departments</option>
+          @for (department of departments(); track department.id) {
+            <option [value]="department.id">{{ department.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Sort by</span>
+        <select class="select-control" formControlName="sort">
+          <option value="u.created_at">Newest first</option>
+          <option value="u.first_name">First name</option>
+          <option value="u.last_name">Last name</option>
+          <option value="u.age">Age</option>
+          <option value="d.name">Department</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Order</span>
+        <select class="select-control" formControlName="order">
+          <option value="DESC">Descending</option>
+          <option value="ASC">Ascending</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Rows</span>
+        <select class="select-control" formControlName="limit">
+          <option [value]="5">5</option>
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+        </select>
+      </label>
+    </form>
+
+    @if (departmentsLoading()) {
+      <p class="helper-line">Loading departments...</p>
+    } @else if (departmentsError()) {
+      <p class="helper-line helper-line--error">{{ departmentsError() }}</p>
+    }
+  </section>
+
+  <section class="directory-panel surface-panel">
+    <header class="directory-head">
+      <div>
+        <p class="eyebrow">Directory</p>
+        <h2>{{ pagination().totalItems }} user{{ pagination().totalItems === 1 ? '' : 's' }}</h2>
+      </div>
+      <p class="section-note">Department, phone, and address summaries are grouped so operators can scan horizontally without visual noise.</p>
+    </header>
+
+    @if (loading()) {
+      <div class="state-panel">Loading users...</div>
+    } @else if (errorMessage()) {
+      <div class="state-panel error">{{ errorMessage() }}</div>
+    } @else if (!users().length) {
+      <div class="state-panel">No users match this filter set.</div>
+    } @else {
+      <div class="user-stack">
+        @for (user of users(); track trackByUserId($index, user)) {
+          <article class="user-card">
+            <div class="user-card__top">
+              <div class="user-card__identity">
+                <div>
+                  <h3>{{ user.first_name }} {{ user.last_name }}</h3>
+                  <p>{{ user.email }}</p>
+                </div>
+                <div class="identity-pills">
+                  <span class="profile-badge" [class]="'profile-badge ' + user.gender">{{ genderLabel(user.gender) }}</span>
+                  <span class="info-pill">{{ user.department?.name || 'No department' }}</span>
+                </div>
+              </div>
+
+              <div class="user-card__actions">
+                <a [routerLink]="['/users', user.id]">View details</a>
+                <a [routerLink]="['/users', user.id, 'edit']">Edit</a>
+              </div>
+            </div>
+
+            <div class="user-card__metrics">
+              <article>
+                <span class="metric-label">Age</span>
+                <strong>{{ user.age }}</strong>
+              </article>
+              <article>
+                <span class="metric-label">Phone</span>
+                <strong>{{ user.phone || 'Not provided' }}</strong>
+              </article>
+              <article>
+                <span class="metric-label">Province</span>
+                <strong>{{ user.address?.province || 'No address' }}</strong>
+              </article>
+            </div>
+
+            <div class="user-card__footer">
+              <div class="footer-block">
+                <span class="metric-label">Address summary</span>
+                <p>{{ user.address ? ((user.address.house_no || '-') + ', ' + user.address.district + ', ' + user.address.province) : 'No address on file' }}</p>
+              </div>
+              <div class="footer-block footer-block--right">
+                <span class="metric-label">Fallback status</span>
+                <div class="footer-pills">
+                  <span class="info-pill" [class.soft-danger]="!user.department">{{ user.department ? 'Department linked' : 'Department missing' }}</span>
+                  <span class="info-pill" [class.soft-danger]="!user.address">{{ user.address ? 'Address linked' : 'Address missing' }}</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      <footer class="pagination-bar">
+        <p class="section-note">Page {{ pagination().currentPage }} of {{ pagination().totalPages }} <span aria-hidden="true">&bull;</span> {{ pagination().itemsPerPage }} rows per page</p>
+        <nav class="pagination" aria-label="Users pagination">
+          <button type="button" (click)="onPageChange(query().page - 1)" [disabled]="query().page === 1">Previous</button>
+          @for (page of visiblePages(); track page) {
+            <button type="button" (click)="onPageChange(page)" [class.active]="page === query().page">{{ page }}</button>
+          }
+          <button type="button" (click)="onPageChange(query().page + 1)" [disabled]="query().page === pagination().totalPages">Next</button>
+        </nav>
+      </footer>
+    }
+  </section>
+</section>

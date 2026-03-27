@@ -1,0 +1,117 @@
+<section class="form-page">
+  @if (loading()) {
+    <div class="state-panel">Loading form...</div>
+  } @else if (pageError()) {
+    <div class="state-panel error">{{ pageError() }}</div>
+  } @else {
+    <header class="form-hero surface-panel">
+      <div>
+        <p class="eyebrow">{{ isEditMode() ? 'Edit user' : 'Create user' }}</p>
+        <h1>{{ isEditMode() ? 'Update profile details without losing context.' : 'Create a clean user record with optional address data.' }}</h1>
+        <p class="section-note">Fields follow backend validation rules exactly, while the layout separates identity, contact, and address decisions more clearly.</p>
+      </div>
+      <div class="hero-actions">
+        <a class="hero-secondary" routerLink="/users">Back to users</a>
+        <span class="info-pill soft-accent">{{ isEditMode() ? 'Editing existing user' : 'Creating new user' }}</span>
+      </div>
+    </header>
+
+    <form class="form-layout" [formGroup]="form" (ngSubmit)="submit()">
+      <section class="form-panel surface-panel">
+        <header class="panel-head">
+          <div>
+            <p class="eyebrow">Core profile</p>
+            <h2>Identity and primary information</h2>
+          </div>
+          <p class="section-note">These are the required fields used across the directory and detail views.</p>
+        </header>
+
+        <div class="form-grid">
+          <label class="field"><span class="field-label">First name</span><input class="input-control" type="text" formControlName="first_name" placeholder="Enter first name" />@if (controlError('first_name')) { <small>{{ controlError('first_name') }}</small> }</label>
+          <label class="field"><span class="field-label">Last name</span><input class="input-control" type="text" formControlName="last_name" placeholder="Enter last name" />@if (controlError('last_name')) { <small>{{ controlError('last_name') }}</small> }</label>
+          <label class="field"><span class="field-label">Age</span><input class="input-control" type="number" formControlName="age" min="1" max="120" placeholder="e.g. 28" />@if (controlError('age')) { <small>{{ controlError('age') }}</small> }</label>
+          <label class="field">
+            <span class="field-label">Gender</span>
+            <select class="select-control" formControlName="gender">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="unspecified">Unspecified</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="form-panel surface-panel">
+        <header class="panel-head">
+          <div>
+            <p class="eyebrow">Contact and assignment</p>
+            <h2>Communication and department placement</h2>
+          </div>
+          <p class="section-note">Optional values remain visible and understandable when they are empty or intentionally unset.</p>
+        </header>
+
+        <div class="form-grid">
+          <label class="field"><span class="field-label">Email</span><input class="input-control" type="email" formControlName="email" placeholder="name@example.com" />@if (controlError('email')) { <small>{{ controlError('email') }}</small> }</label>
+          <label class="field"><span class="field-label">Phone</span><input class="input-control" type="text" formControlName="phone" placeholder="Optional" maxlength="12" />@if (controlError('phone')) { <small>{{ controlError('phone') }}</small> }</label>
+          <label class="field field-wide">
+            <span class="field-label">Department</span>
+            <select class="select-control" formControlName="department_id">
+              <option value="">No department</option>
+              @for (department of departments(); track department.id) {
+                <option [value]="department.id">{{ department.name }}</option>
+              }
+            </select>
+            @if (backendErrors()['department_id']) { <small>{{ backendErrors()['department_id'] }}</small> }
+          </label>
+        </div>
+      </section>
+
+      <section class="form-panel surface-panel">
+        <div class="address-head">
+          <div>
+            <p class="eyebrow">Address</p>
+            <h2>Optional nested address payload</h2>
+            <p class="section-note">Turn this on when the record should include address details. Turn it off to leave the address empty, or remove it while editing.</p>
+          </div>
+          <label class="toggle-card">
+            <input type="checkbox" [checked]="hasAddress()" (change)="toggleAddress($any($event.target).checked)" />
+            <div>
+              <strong>{{ hasAddress() ? 'Address enabled' : 'Address disabled' }}</strong>
+              <small>{{ hasAddress() ? 'Address fields will be submitted.' : 'No address payload will be sent.' }}</small>
+            </div>
+          </label>
+        </div>
+
+        @if (hasAddress()) {
+          <div class="form-grid address-grid" formGroupName="address">
+            <label class="field"><span class="field-label">House no.</span><input class="input-control" type="text" formControlName="house_no" placeholder="e.g. 99/1" />@if (controlError('address.house_no')) { <small>{{ controlError('address.house_no') }}</small> }</label>
+            <label class="field"><span class="field-label">Street</span><input class="input-control" type="text" formControlName="street" placeholder="Optional" /></label>
+            <label class="field"><span class="field-label">District</span><input class="input-control" type="text" formControlName="district" />@if (controlError('address.district')) { <small>{{ controlError('address.district') }}</small> }</label>
+            <label class="field"><span class="field-label">Province</span><input class="input-control" type="text" formControlName="province" />@if (controlError('address.province')) { <small>{{ controlError('address.province') }}</small> }</label>
+            <label class="field"><span class="field-label">Postal code</span><input class="input-control" type="text" formControlName="postal_code" inputmode="numeric" placeholder="5 digits" />@if (controlError('address.postal_code')) { <small>{{ controlError('address.postal_code') }}</small> }</label>
+          </div>
+        } @else {
+          <div class="null-address">
+            <span class="info-pill">Address not included</span>
+            <p class="section-note">The backend will keep address empty on create, or remove it on update when this section stays disabled.</p>
+          </div>
+        }
+      </section>
+
+      @if (submitError()) {
+        <p class="submit-error">{{ submitError() }}</p>
+      }
+
+      <footer class="form-footer surface-panel">
+        <div>
+          <p class="eyebrow">Submit</p>
+          <p class="section-note">Review the required fields above before saving.</p>
+        </div>
+        <div class="form-actions">
+          <a class="hero-secondary neutral" routerLink="/users">Cancel</a>
+          <button type="submit" class="hero-primary" [disabled]="saving()">{{ saving() ? 'Saving...' : (isEditMode() ? 'Save changes' : 'Create user') }}</button>
+        </div>
+      </footer>
+    </form>
+  }
+</section>

@@ -1,0 +1,87 @@
+<section class="detail-page">
+  @if (loading()) {
+    <div class="state-panel">Loading user detail...</div>
+  } @else if (errorMessage()) {
+    <div class="state-panel error">{{ errorMessage() }}</div>
+  } @else if (user(); as item) {
+    <header class="detail-hero surface-panel">
+      <div class="hero-copy">
+        <p class="eyebrow">User detail</p>
+        <h1>{{ item.first_name }} {{ item.last_name }}</h1>
+        <p class="section-note">A production-oriented profile summary with readable fallbacks for optional department and address data.</p>
+        <div class="hero-pills">
+          <span class="profile-badge" [class]="'profile-badge ' + item.gender">{{ item.gender }}</span>
+          <span class="info-pill">{{ item.department?.name || 'No department' }}</span>
+          <span class="info-pill" [class.soft-danger]="!item.address">{{ item.address ? 'Address available' : 'Address missing' }}</span>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a class="hero-secondary" routerLink="/users">Back to users</a>
+        <a class="hero-primary" [routerLink]="['/users', item.id, 'edit']">Edit user</a>
+        <button type="button" class="hero-danger" (click)="deleteUser()" [disabled]="deleting()">{{ deleting() ? 'Deleting...' : 'Delete user' }}</button>
+      </div>
+    </header>
+
+    <section class="detail-grid">
+      <article class="detail-card surface-panel">
+        <header class="card-head">
+          <div>
+            <p class="eyebrow">Profile</p>
+            <h2>Identity and timeline</h2>
+          </div>
+        </header>
+        <dl>
+          <div><dt>Age</dt><dd>{{ item.age }}</dd></div>
+          <div><dt>Gender</dt><dd>{{ item.gender }}</dd></div>
+          <div><dt>Email</dt><dd>{{ item.email }}</dd></div>
+          <div><dt>Phone</dt><dd>{{ item.phone || 'Not provided' }}</dd></div>
+          <div><dt>Created</dt><dd>{{ item.created_at | date:'medium' }}</dd></div>
+          <div><dt>Updated</dt><dd>{{ item.updated_at | date:'medium' }}</dd></div>
+        </dl>
+      </article>
+
+      <article class="detail-card surface-panel">
+        <header class="card-head">
+          <div>
+            <p class="eyebrow">Department</p>
+            <h2>Assignment context</h2>
+          </div>
+        </header>
+        @if (item.department) {
+          <dl>
+            <div><dt>ID</dt><dd>{{ item.department.id }}</dd></div>
+            <div><dt>Name</dt><dd>{{ item.department.name }}</dd></div>
+          </dl>
+        } @else {
+          <div class="null-block">
+            <span class="info-pill soft-danger">No department assigned</span>
+            <p class="section-note">This user record is valid and intentionally shown with a readable null state.</p>
+          </div>
+        }
+      </article>
+
+      <article class="detail-card surface-panel">
+        <header class="card-head">
+          <div>
+            <p class="eyebrow">Address</p>
+            <h2>Location details</h2>
+          </div>
+        </header>
+        @if (item.address) {
+          <dl>
+            <div><dt>House no.</dt><dd>{{ item.address.house_no }}</dd></div>
+            <div><dt>Street</dt><dd>{{ item.address.street || '-' }}</dd></div>
+            <div><dt>District</dt><dd>{{ item.address.district }}</dd></div>
+            <div><dt>Province</dt><dd>{{ item.address.province }}</dd></div>
+            <div><dt>Postal code</dt><dd>{{ item.address.postal_code }}</dd></div>
+          </dl>
+        } @else {
+          <div class="null-block">
+            <span class="info-pill soft-danger">No address on file</span>
+            <p class="section-note">Address is optional in the API contract and remains easy to understand here.</p>
+          </div>
+        }
+      </article>
+    </section>
+  }
+</section>

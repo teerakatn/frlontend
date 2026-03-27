@@ -1,0 +1,47 @@
+<section class="department-detail-page">
+  @if (loading()) {
+    <div class="state-panel">Loading department detail...</div>
+  } @else if (errorMessage()) {
+    <div class="state-panel error">{{ errorMessage() }}</div>
+  } @else if (department(); as item) {
+    <header class="detail-hero surface-panel">
+      <div>
+        <p class="eyebrow">Department detail</p>
+        <h1>{{ item.name }}</h1>
+        <p class="section-note">{{ item.user_count }} total user{{ item.user_count === 1 ? '' : 's' }} counted in the aggregate endpoint, with member list below coming from the department detail join.</p>
+      </div>
+      <div class="hero-actions">
+        <a class="hero-secondary" routerLink="/departments">Back to departments</a>
+        <a class="hero-primary" routerLink="/users">Open user directory</a>
+      </div>
+    </header>
+
+    <section class="join-note surface-panel">
+      <p class="eyebrow">JOIN behavior</p>
+      <h2>Aggregate count and member list are intentionally different views.</h2>
+      <p class="section-note">The top count comes from the grouped departments endpoint, while the member list below is the direct INNER JOIN output for this department only.</p>
+    </section>
+
+    @if (item.users.length) {
+      <section class="member-list">
+        @for (member of item.users; track member.id) {
+          <a class="member-card surface-panel" [routerLink]="['/users', member.id]">
+            <div class="member-main">
+              <div>
+                <h3>{{ member.first_name }} {{ member.last_name }}</h3>
+                <p>{{ member.email }}</p>
+              </div>
+              <span class="info-pill">{{ member.gender }}</span>
+            </div>
+            <div class="member-foot">
+              <span class="section-note">{{ member.age }} years old</span>
+              <span class="info-pill soft-accent">Open profile</span>
+            </div>
+          </a>
+        }
+      </section>
+    } @else {
+      <div class="state-panel">No users are assigned to this department.</div>
+    }
+  }
+</section>

@@ -1,0 +1,41 @@
+<section class="departments-page">
+  <header class="departments-hero surface-panel">
+    <div>
+      <p class="eyebrow">Departments</p>
+      <h1>Database management</h1>
+      <p class="section-note">Browse department records, compare user totals, and open each entry for a quick view of the linked member data.</p>
+    </div>
+    <div class="hero-side">
+      <span class="info-pill soft-accent">{{ departments().length }} departments</span>
+      <a class="hero-secondary" routerLink="/users">Back to users</a>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="state-panel">Loading departments...</div>
+  } @else if (errorMessage()) {
+    <div class="state-panel error">{{ errorMessage() }}</div>
+  } @else if (!departments().length) {
+    <div class="state-panel">No departments found.</div>
+  } @else {
+    <section class="department-grid">
+      @for (department of departments(); track department.id) {
+        <a class="department-card surface-panel" [routerLink]="['/departments', department.id]">
+          <div class="department-card__head">
+            <div>
+              <p class="eyebrow">Department {{ department.id }}</p>
+              <h2>{{ department.name }}</h2>
+            </div>
+            <span class="info-pill soft-accent">{{ department.user_count }} users</span>
+          </div>
+          <p class="section-note">Open the department detail to inspect members returned by the INNER JOIN endpoint.</p>
+          <div class="department-card__foot">
+            <strong>{{ department.user_count }}</strong>
+            <span>Aggregate user count</span>
+          </div>
+        </a>
+      }
+    </section>
+  }
+</section>
+

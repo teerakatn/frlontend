@@ -1,0 +1,22 @@
+<div class="app-shell">
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand-mark" routerLink="/users">
+        <span class="brand-kicker">People Atlas</span>
+        <strong>Database management</strong>
+        <small>Central workspace for browsing records, tracking department totals, and maintaining linked user data.</small>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a routerLink="/users" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Users</a>
+        <a routerLink="/departments" routerLinkActive="active">Departments</a>
+        <a class="nav-accent" routerLink="/users/new" routerLinkActive="active">Create user</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <router-outlet />
+  </main>
+</div>
+
